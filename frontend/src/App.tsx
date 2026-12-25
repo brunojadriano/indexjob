@@ -1,8 +1,12 @@
+import { BrowserRouter, Route, Routes } from "react-router";
+
 function App() {
   return (
-    <>
-      <h1>Hello, World!</h1>
-    </>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<h1>Hello, World!</h1>} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 

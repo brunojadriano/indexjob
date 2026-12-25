@@ -21,7 +21,7 @@ Organize por feature e crie cada pasta ou arquivo somente quando houver conteúd
 ```text
 src/
   main.tsx            entrada da aplicação
-  router.tsx          definição das rotas
+  App.tsx             roteador e definição das rotas
   features/
     jobs/             listagem, detalhes e paginação de vagas
       components/     componentes usados só pela feature
@@ -43,7 +43,7 @@ src/
 ### Rotas
 
 - Use o pacote `react-router` como biblioteca, em uma SPA. Não adote o modo framework, que mudaria o setup do Vite.
-- Centralize as rotas em `src/router.tsx`. O arquivo só associa caminhos a páginas. A lógica fica na feature.
+- Configure o roteador e as rotas apenas em `src/App.tsx`, com `BrowserRouter`, `Routes` e `Route`. O arquivo só associa caminhos a páginas. A lógica fica na feature.
 - Guarde na URL a página da lista e a vaga selecionada, para que voltar e recarregar preservem a posição. Trate parâmetros inválidos. A API não busca vaga por id, então a seleção só pode ser restaurada a partir da página carregada. Se a vaga não estiver nela, mostre a lista sem seleção.
 - Navegue com `Link` ou `NavLink`. Reserve `useNavigate` para navegação após uma ação. Links externos usam `<a>`.
 - Crie apenas as rotas que a entrega pedir.
