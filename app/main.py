@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.core.database import engine
 from app.jobs.model import Job
+from app.providers.controller import sync_providers_data
 
 
 @asynccontextmanager
@@ -26,3 +27,6 @@ app = FastAPI(
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+app.add_api_route("/api/providers/sync", sync_providers_data, methods=["POST"])
