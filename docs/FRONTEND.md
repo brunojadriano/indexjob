@@ -12,7 +12,41 @@ Uma tela para percorrer vagas e ler cada descrição sem perder a posição na l
 - Em Tailwind, consuma tokens semânticos definidos no CSS global, seguindo o tema neutro do shadcn/ui. Reutilize background, foreground, muted, muted-foreground, border, primary e ring.
 - Use success (verde) para sucesso confirmado, warning (amarelo) para um alerta real e destructive (vermelho) para falhas. Exemplos incluem “Sincronização concluída”, “Limite de consultas atingido” e “Falha ao sincronizar”. Só informe o motivo quando a API o confirmar.
 - Prefira indicadores pequenos acompanhados de texto. Garanta contraste e foco visível. Evite amarelo claro como texto sobre branco. Carregamento e seleção usam tons neutros.
-- Adicione componentes sob demanda. Primitivos shadcn em `src/components/ui/`, componentes de negócio próximos à feature. Adote `@/` para `src/`. Respeite a configuração local de formatação.
+- Adicione componentes sob demanda. Primitivos shadcn em `src/components/ui/`, componentes de negócio na pasta da feature. Adote `@/` para `src/`. Respeite a configuração local de formatação.
+
+## Arquitetura
+
+Organize por feature e crie cada pasta ou arquivo somente quando houver conteúdo para ele. A árvore abaixo é a referência, não um esqueleto a gerar.
+
+```text
+src/
+  main.tsx            entrada da aplicação
+  router.tsx          definição das rotas
+  features/
+    jobs/             listagem, detalhes e paginação de vagas
+      components/     componentes usados só pela feature
+      hooks/          hooks da feature
+      api.ts          chamadas HTTP da feature
+      types.ts        tipos do contrato da API
+      jobs-page.tsx   página ligada a uma rota
+    providers/        sincronização
+  components/
+    ui/               primitivos shadcn
+  lib/                utilitários sem regra de negócio
+```
+
+- As features espelham as do backend (`jobs`, `providers`). Nomeie arquivos em kebab-case, como os do shadcn.
+- Mantenha o código na feature que o usa. Mova para `src/components/` ou `src/lib/` apenas o que for usado por mais de uma feature e não tiver regra de negócio.
+- Só a página de uma rota pode combinar features, como `jobs-page.tsx` ao usar o botão de sincronização de `providers`. Os demais arquivos de uma feature não importam de outra. Código compartilhado não importa de `features/`.
+- Importe pelo caminho do arquivo com `@/`. Evite arquivos `index.ts` que só reexportam.
+
+### Rotas
+
+- Use o pacote `react-router` como biblioteca, em uma SPA. Não adote o modo framework, que mudaria o setup do Vite.
+- Centralize as rotas em `src/router.tsx`. O arquivo só associa caminhos a páginas. A lógica fica na feature.
+- Guarde na URL a página da lista e a vaga selecionada, para que voltar e recarregar preservem a posição. Trate parâmetros inválidos. A API não busca vaga por id, então a seleção só pode ser restaurada a partir da página carregada. Se a vaga não estiver nela, mostre a lista sem seleção.
+- Navegue com `Link` ou `NavLink`. Reserve `useNavigate` para navegação após uma ação. Links externos usam `<a>`.
+- Crie apenas as rotas que a entrega pedir.
 
 ## Integração quando a tela for solicitada
 
