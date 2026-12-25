@@ -14,7 +14,7 @@ Indexador local e open source de oportunidades. A pessoa sincroniza as vagas, l�
 ## Estrutura
 
 - Backend na raiz com uv, FastAPI e SQLite. Mantenha as features em `app/jobs/` e `app/providers/`. Controllers cuidam do HTTP, services coordenam operações, adapters traduzem dados externos e o repository acessa o banco.
-- Frontend em `frontend/` com pnpm, React, Vite e Tailwind. Use React Router para a navegação e organize o código por feature em `src/features/`. Use shadcn/ui nas tarefas de interface conforme o guia. Preserve o lockfile do pnpm.
+- Frontend em `frontend/` com pnpm, React, Vite e Tailwind. Use React Router para a navegação, TanStack Query para os dados da API e organize o código por feature em `src/features/`. Use shadcn/ui nas tarefas de interface conforme o guia. Preserve o lockfile do pnpm.
 - A listagem consulta o índice local. Somente a sincronização manual aciona o provider. Não execute coleta real em testes automatizados.
 
 ## Verificação

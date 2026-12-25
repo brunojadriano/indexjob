@@ -20,12 +20,12 @@ Organize por feature e crie cada pasta ou arquivo somente quando houver conteúd
 
 ```text
 src/
-  main.tsx            entrada da aplicação
+  main.tsx            entrada da aplicação e QueryClientProvider
   App.tsx             roteador e definição das rotas
   features/
     jobs/             listagem, detalhes e paginação de vagas
       components/     componentes usados só pela feature
-      hooks/          hooks da feature
+      hooks/          hooks da feature, incluindo queries e mutations
       api.ts          chamadas HTTP da feature
       types.ts        tipos do contrato da API
       jobs-page.tsx   página ligada a uma rota
@@ -47,6 +47,14 @@ src/
 - Guarde na URL a página da lista e a vaga selecionada, para que voltar e recarregar preservem a posição. Trate parâmetros inválidos. A API não busca vaga por id, então a seleção só pode ser restaurada a partir da página carregada. Se a vaga não estiver nela, mostre a lista sem seleção.
 - Navegue com `Link` ou `NavLink`. Reserve `useNavigate` para navegação após uma ação. Links externos usam `<a>`.
 - Crie apenas as rotas que a entrega pedir.
+
+### Dados da API
+
+- Use TanStack Query para os dados do servidor. O `QueryClient` é único e fica em `src/main.tsx`. Mantenha as opções padrão até haver motivo concreto para mudá-las.
+- As funções HTTP ficam em `api.ts` e lançam erro quando a resposta não for bem-sucedida, pois o `fetch` não faz isso sozinho. Os hooks da feature as usam em `useQuery` e `useMutation`.
+- Inclua na `queryKey` tudo que altera o resultado, como `["jobs", { page, limit }]`. Ao trocar de página, use `placeholderData: keepPreviousData` para manter a lista visível.
+- A sincronização é uma mutation. Desabilite a ação enquanto `isPending` e, no sucesso, invalide `["jobs"]`.
+- Não copie dados do servidor para `useState`. Página e seleção ficam na URL.
 
 ## Integração quando a tela for solicitada
 
