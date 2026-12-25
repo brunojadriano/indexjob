@@ -1,7 +1,21 @@
+from sqlalchemy import func, select
 from sqlalchemy.dialects.sqlite import insert
+from sqlalchemy.orm import Session
 
 from app.core.database import engine
 from app.jobs.model import Job
+
+
+def find_all(page: int, limit: int) -> tuple[list[Job], int]:
+    offset = (page - 1) * limit
+
+    with Session(engine) as session:
+        stmt = select(Job).order_by(Job.id.desc()).offset(offset).limit(limit)
+
+        jobs = list(session.scalars(stmt))
+        total = session.scalar(select(func.count()).select_from(Job)) or 0
+
+        return jobs, total
 
 
 def save_many(jobs: list[Job]) -> None:
