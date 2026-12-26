@@ -1,5 +1,6 @@
 import { Bookmark, ChevronLeft } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Alert,
@@ -77,13 +78,14 @@ export function JobsPage() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b px-5">
+      <header className="flex h-14 shrink-0 items-center gap-1 border-b px-5 sm:gap-2">
         <h1
           className={cn(
-            "flex-1 font-semibold",
+            "flex flex-1 items-center gap-1.5 font-semibold",
             selectedJob && "max-lg:sr-only",
           )}
         >
+          <LogoMark className="size-4 shrink-0" />
           IndexJob
         </h1>
         {selectedJob && (
