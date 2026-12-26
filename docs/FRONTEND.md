@@ -63,7 +63,8 @@ Confira as rotas e schemas locais antes de programar. Se o contrato divergir des
 - `GET /api/jobs?page=1&limit=20` retorna `page`, `limit`, `total`, `pages` e `items`. Cada item tem `id`, `external_id`, `title`, `description` (pode ser null) e `url`. Use o id interno como chave. A paginação é do backend. Não ordene apenas a página atual.
 - `POST /api/providers/sync` executa a sincronização. Evite chamadas simultâneas e preserve a lista durante a operação. Após sucesso, atualize a primeira página. Em falha, mantenha os resultados anteriores e ofereça nova tentativa. Não invente contagens.
 - Diferencie carregamento, lista vazia, falha e descrição ausente. Exiba “Descrição não informada” quando necessário. Não deduza novidade, validade ou encerramento pelo id ou pela ordem. O contrato atual não confirma esses estados.
-- Preserve o Markdown sem executar HTML bruto. Aceite apenas links externos HTTP(S) válidos. O campo url pode apontar para a Issue de origem. Nesse caso, prefira “Ver publicação” a “Candidatar-se”.
+- O título das vagas segue `[Empresa] Cargo — Local / Modalidade`. Separe as partes apenas na apresentação e mostre o título original quando o padrão falhar.
+- Preserve o Markdown sem executar HTML bruto. Como exceção, oculte “Source key” e as seções “Company”, “Job title”, “Eligible location” e “Original posting and application” quando todo o conteúdo delas já aparecer no título ou no link da vaga. Aceite apenas links externos HTTP(S) válidos. O campo url pode apontar para a Issue de origem. Nesse caso, prefira “Ver publicação” a “Candidatar-se”.
 - Use a API do IndexJob. Evite chamadas diretas ao GitHub, dados fictícios em produção e filtros locais que pareçam pesquisar o índice inteiro.
 
 ## shadcn/ui
