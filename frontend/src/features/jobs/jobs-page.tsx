@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { Bookmark, ChevronLeft } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
@@ -28,8 +28,11 @@ function parsePositiveInt(value: string | null) {
   return value && /^[1-9]\d{0,8}$/.test(value) ? Number(value) : null;
 }
 
-function buildHref(page: number, jobId?: number) {
+type View = { page?: number; jobId?: number; saved: boolean };
+
+function buildHref({ page = 1, jobId, saved }: View) {
   const params = new URLSearchParams();
+  if (saved) params.set("saved", "1");
   if (page > 1) params.set("page", String(page));
   if (jobId) params.set("job", String(jobId));
   return `/?${params}`;
@@ -40,14 +43,16 @@ export function JobsPage() {
   const page = parsePositiveInt(searchParams.get("page")) ?? 1;
   const selectedId = parsePositiveInt(searchParams.get("job"));
 
-  const jobs = useJobs(page);
+  const saved = searchParams.get("saved") === "1";
+
+  const jobs = useJobs(page, saved);
   const sync = useSyncProviders();
 
   const { data } = jobs;
   const listedJob = data?.items.find((job) => job.id === selectedId);
   const job = useJob(selectedId, listedJob);
   const selectedJob = job.data ?? listedJob;
-  const isIndexEmpty = data?.total === 0;
+  const isIndexEmpty = !saved && data?.total === 0;
 
   return (
     <div className="flex h-dvh flex-col">
@@ -63,7 +68,7 @@ export function JobsPage() {
         {selectedJob && (
           <div className="flex-1 lg:hidden">
             <Button variant="ghost" size="lg" className="-ml-2.5" asChild>
-              <Link to={buildHref(page)}>
+              <Link to={buildHref({ page, saved })}>
                 <ChevronLeft data-icon="inline-start" />
                 Vagas
               </Link>
@@ -79,7 +84,26 @@ export function JobsPage() {
           )}
         </p>
         {!isIndexEmpty && (
+          <Button
+            variant={saved ? "secondary" : "ghost"}
+            className={cn(selectedJob && "max-lg:hidden")}
+            asChild
+          >
+            <Link
+              to={buildHref({ saved: !saved, jobId: selectedJob?.id })}
+              aria-current={saved ? "true" : undefined}
+            >
+              <Bookmark
+                data-icon="inline-start"
+                className={cn(saved && "fill-current")}
+              />
+              <span className="max-sm:sr-only">Salvas</span>
+            </Link>
+          </Button>
+        )}
+        {!isIndexEmpty && (
           <SyncButton
+            compact
             variant="outline"
             className={cn(selectedJob && "max-lg:hidden")}
             isPending={sync.isPending}
@@ -135,7 +159,7 @@ export function JobsPage() {
             )}
           >
             <div
-              key={data?.page}
+              key={`${saved}-${data?.page}`}
               aria-busy={jobs.isPlaceholderData}
               className={cn(
                 "min-h-0 flex-1 overflow-y-auto transition-opacity",
@@ -167,14 +191,24 @@ export function JobsPage() {
                 <JobList
                   jobs={data.items}
                   selectedId={selectedId}
-                  getJobHref={(id) => buildHref(data.page, id)}
+                  getJobHref={(id) =>
+                    buildHref({ page: data.page, jobId: id, saved })
+                  }
                 />
               )}
-              {data && data.items.length === 0 && (
+              {saved && data?.total === 0 && (
+                <div className="flex flex-col gap-1 p-5 text-sm">
+                  <p className="font-medium">Nenhuma vaga salva</p>
+                  <p className="text-muted-foreground">
+                    Abra uma vaga e use “Salvar” para encontrá-la aqui.
+                  </p>
+                </div>
+              )}
+              {data && data.total > 0 && data.items.length === 0 && (
                 <div className="flex flex-col items-start gap-3 p-5 text-sm">
                   <p>Esta página não existe.</p>
                   <Button variant="outline" asChild>
-                    <Link to={buildHref(1, selectedJob?.id)}>
+                    <Link to={buildHref({ jobId: selectedJob?.id, saved })}>
                       Ir para a primeira página
                     </Link>
                   </Button>
@@ -184,7 +218,9 @@ export function JobsPage() {
             {data && data.items.length > 0 && (
               <JobPagination
                 data={data}
-                getPageHref={(target) => buildHref(target, selectedJob?.id)}
+                getPageHref={(target) =>
+                  buildHref({ page: target, jobId: selectedJob?.id, saved })
+                }
               />
             )}
           </section>

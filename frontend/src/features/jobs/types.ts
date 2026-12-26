@@ -4,6 +4,7 @@ export type Job = {
   title: string;
   description: string | null;
   url: string;
+  saved: boolean;
 };
 
 export type PaginatedJobs = {

@@ -3,11 +3,15 @@ import type { Job, PaginatedJobs } from "@/features/jobs/types";
 export async function fetchJobs(
   page: number,
   limit: number,
+  saved: boolean,
   signal: AbortSignal,
 ): Promise<PaginatedJobs> {
-  const response = await fetch(`/api/jobs?page=${page}&limit=${limit}`, {
-    signal,
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    saved: String(saved),
   });
+  const response = await fetch(`/api/jobs?${params}`, { signal });
 
   if (!response.ok) {
     throw new Error(`Failed to fetch jobs: ${response.status}`);
@@ -29,4 +33,14 @@ export async function fetchJob(
   }
 
   return response.json();
+}
+
+export async function setJobSaved(id: number, saved: boolean): Promise<void> {
+  const response = await fetch(`/api/jobs/${id}/saved`, {
+    method: saved ? "PUT" : "DELETE",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to update saved job: ${response.status}`);
+  }
 }

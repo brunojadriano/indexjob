@@ -9,6 +9,7 @@ class JobResponse(BaseModel):
     title: str
     description: str | None
     url: str
+    saved: bool
 
 
 class PaginatedJobsResponse(BaseModel):

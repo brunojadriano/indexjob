@@ -1,6 +1,7 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JobDescription } from "@/features/jobs/components/job-description";
+import { useToggleSaved } from "@/features/jobs/hooks/use-toggle-saved";
 import {
   getVisibleDescription,
   isGitHubIssue,
@@ -8,11 +9,26 @@ import {
   parseTitle,
 } from "@/features/jobs/job-content";
 import type { Job } from "@/features/jobs/types";
+import { cn } from "@/lib/utils";
 
 export function JobDetail({ job }: { job: Job }) {
   const { role, meta } = parseTitle(job.title);
   const description = getVisibleDescription(job);
   const url = parseExternalUrl(job.url);
+  const toggleSaved = useToggleSaved(job);
+
+  const saveButton = (
+    <SaveButton
+      saved={job.saved}
+      isPending={toggleSaved.isPending}
+      onClick={() => toggleSaved.mutate()}
+    />
+  );
+  const saveError = toggleSaved.isError && (
+    <p role="alert" className="text-[0.8125rem] text-destructive">
+      {job.saved ? "Não foi possível remover" : "Não foi possível salvar"}
+    </p>
+  );
 
   return (
     <article className="flex h-full flex-col">
@@ -26,14 +42,18 @@ export function JobDetail({ job }: { job: Job }) {
               {meta}
             </p>
           )}
-          {url && (
-            <div className="mt-2 flex items-center gap-3 lg:mt-5">
-              <ApplyLink url={url} className="max-lg:hidden" />
+          <div className="mt-2 flex flex-wrap items-center gap-3 lg:mt-5">
+            <div className="flex gap-2 max-lg:hidden">
+              {url && <ApplyLink url={url} />}
+              {saveButton}
+            </div>
+            {url && (
               <span className="text-[0.8125rem] text-muted-foreground">
                 {url.hostname.replace(/^www\./, "")}
               </span>
-            </div>
-          )}
+            )}
+            <div className="max-lg:hidden">{saveError}</div>
+          </div>
           <hr className="my-6 lg:my-7" />
           {description ? (
             <JobDescription markdown={description} />
@@ -42,18 +62,44 @@ export function JobDetail({ job }: { job: Job }) {
           )}
         </div>
       </div>
-      {url && (
-        <div className="border-t px-5 py-4 lg:hidden">
-          <ApplyLink url={url} className="h-11 w-full" />
+      <div className="flex flex-col gap-2 border-t px-5 py-4 lg:hidden">
+        {saveError}
+        <div className="flex gap-2 *:h-11 *:flex-1">
+          {saveButton}
+          {url && <ApplyLink url={url} />}
         </div>
-      )}
+      </div>
     </article>
   );
 }
 
-function ApplyLink({ url, className }: { url: URL; className?: string }) {
+type SaveButtonProps = {
+  saved: boolean;
+  isPending: boolean;
+  onClick: () => void;
+};
+
+function SaveButton({ saved, isPending, onClick }: SaveButtonProps) {
   return (
-    <Button asChild className={className}>
+    <Button
+      variant="outline"
+      aria-label="Salvar vaga"
+      aria-pressed={saved}
+      disabled={isPending}
+      onClick={onClick}
+    >
+      <Bookmark
+        data-icon="inline-start"
+        className={cn(saved && "fill-current")}
+      />
+      {saved ? "Salva" : "Salvar"}
+    </Button>
+  );
+}
+
+function ApplyLink({ url }: { url: URL }) {
+  return (
+    <Button asChild>
       <a href={url.href} target="_blank" rel="noreferrer">
         {isGitHubIssue(url) ? "Ver publicação" : "Candidatar-se"}
         <ArrowUpRight data-icon="inline-end" />
