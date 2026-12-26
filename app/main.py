@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.core.database import engine
-from app.jobs.controller import list_jobs
+from app.jobs.controller import list_jobs, show_job
 from app.jobs.model import Job
 from app.providers.controller import sync_providers_data
 
@@ -32,3 +32,4 @@ def health() -> dict[str, str]:
 
 app.add_api_route("/api/providers/sync", sync_providers_data, methods=["POST"])
 app.add_api_route("/api/jobs", list_jobs, methods=["GET"])
+app.add_api_route("/api/jobs/{job_id}", show_job, methods=["GET"])

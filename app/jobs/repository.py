@@ -18,6 +18,11 @@ def find_all(page: int, limit: int) -> tuple[list[Job], int]:
         return jobs, total
 
 
+def find_by_id(job_id: int) -> Job | None:
+    with Session(engine) as session:
+        return session.get(Job, job_id)
+
+
 def save_many(jobs: list[Job]) -> None:
     if not jobs:
         return

@@ -1,4 +1,4 @@
-import type { PaginatedJobs } from "@/features/jobs/types";
+import type { Job, PaginatedJobs } from "@/features/jobs/types";
 
 export async function fetchJobs(
   page: number,
@@ -11,6 +11,21 @@ export async function fetchJobs(
 
   if (!response.ok) {
     throw new Error(`Failed to fetch jobs: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export async function fetchJob(
+  id: number,
+  signal: AbortSignal,
+): Promise<Job | null> {
+  const response = await fetch(`/api/jobs/${id}`, { signal });
+
+  if (response.status === 404) return null;
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch job: ${response.status}`);
   }
 
   return response.json();

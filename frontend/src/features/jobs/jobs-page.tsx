@@ -18,6 +18,7 @@ import {
 import { JobDetail } from "@/features/jobs/components/job-detail";
 import { JobList, JobListSkeleton } from "@/features/jobs/components/job-list";
 import { JobPagination } from "@/features/jobs/components/job-pagination";
+import { useJob } from "@/features/jobs/hooks/use-job";
 import { useJobs } from "@/features/jobs/hooks/use-jobs";
 import { SyncButton } from "@/features/providers/components/sync-button";
 import { useSyncProviders } from "@/features/providers/hooks/use-sync-providers";
@@ -43,7 +44,9 @@ export function JobsPage() {
   const sync = useSyncProviders();
 
   const { data } = jobs;
-  const selectedJob = data?.items.find((job) => job.id === selectedId);
+  const listedJob = data?.items.find((job) => job.id === selectedId);
+  const job = useJob(selectedId, listedJob);
+  const selectedJob = job.data ?? listedJob;
   const isIndexEmpty = data?.total === 0;
 
   return (
@@ -171,13 +174,18 @@ export function JobsPage() {
                 <div className="flex flex-col items-start gap-3 p-5 text-sm">
                   <p>Esta página não existe.</p>
                   <Button variant="outline" asChild>
-                    <Link to={buildHref(1)}>Ir para a primeira página</Link>
+                    <Link to={buildHref(1, selectedJob?.id)}>
+                      Ir para a primeira página
+                    </Link>
                   </Button>
                 </div>
               )}
             </div>
             {data && data.items.length > 0 && (
-              <JobPagination data={data} getPageHref={buildHref} />
+              <JobPagination
+                data={data}
+                getPageHref={(target) => buildHref(target, selectedJob?.id)}
+              />
             )}
           </section>
 
@@ -192,9 +200,12 @@ export function JobsPage() {
               <JobDetail key={selectedJob.id} job={selectedJob} />
             ) : (
               data &&
-              data.items.length > 0 && (
+              data.items.length > 0 &&
+              !job.isLoading && (
                 <p className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                  Selecione uma vaga para ler a descrição
+                  {job.isError
+                    ? "Não foi possível carregar a vaga"
+                    : "Selecione uma vaga para ler a descrição"}
                 </p>
               )
             )}
