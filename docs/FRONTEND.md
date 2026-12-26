@@ -33,7 +33,7 @@ src/
     providers/        sincronização
     applications/     atalhos para as candidaturas em sites de vagas
     author/           crédito e contato do autor
-  components/
+  components/         componentes sem regra de negócio, como a logo e o tema
     ui/               primitivos shadcn
   lib/                utilitários sem regra de negócio
 ```
@@ -55,20 +55,20 @@ src/
 
 - Use TanStack Query para os dados do servidor. O `QueryClient` é único e fica em `src/main.tsx`. Mantenha as opções padrão até haver motivo concreto para mudá-las.
 - As funções HTTP ficam em `api.ts` e lançam erro quando a resposta não for bem-sucedida, pois o `fetch` não faz isso sozinho. Os hooks da feature as usam em `useQuery` e `useMutation`.
-- Inclua na `queryKey` tudo que altera o resultado, como `["jobs", { page, limit }]`. Ao trocar de página, use `placeholderData: keepPreviousData` para manter a lista visível.
+- Inclua na `queryKey` tudo que altera o resultado, como `["jobs", { page, limit, saved, query, searchIn }]`. Ao trocar de página ou de busca, use `placeholderData` para manter a lista visível, mas não entre todas as vagas e as salvas.
 - A sincronização é uma mutation. Desabilite a ação enquanto `isPending` e, no sucesso, invalide `["jobs"]`.
-- Não copie dados do servidor para `useState`. Página e seleção ficam na URL.
+- Não copie dados do servidor para `useState`. Página, seleção e filtros ficam na URL.
 
-## Integração quando a tela for solicitada
+## Integração com a API
 
 Confira as rotas e schemas locais antes de programar. Se o contrato divergir deste resumo, comunique a diferença.
 
-- `GET /api/jobs?page=1&limit=20` retorna `page`, `limit`, `total`, `pages` e `items`. Cada item tem `id`, `external_id`, `title`, `description` (pode ser null) e `url`. Use o id interno como chave. A paginação é do backend. Não ordene apenas a página atual.
+- `GET /api/jobs?page=1&limit=20` retorna `page`, `limit`, `total`, `pages` e `items`. Cada item tem `id`, `external_id`, `title`, `company`, `location`, `description`, `url` e `saved`. Empresa, local e descrição podem ser null. Use o id interno como chave. A paginação é do backend. Não ordene apenas a página atual.
 - `GET /api/jobs/{id}` retorna uma vaga no mesmo formato dos itens da lista, ou 404 se ela não existir.
-- Cada vaga traz `saved`. `GET /api/jobs?saved=true` lista só as salvas, da mais recente para a mais antiga. `PUT` e `DELETE` em `/api/jobs/{id}/saved` salvam e removem, com 204, e podem ser repetidos sem erro.
-- `POST /api/providers/sync` executa a sincronização. Evite chamadas simultâneas e preserve a lista durante a operação. Após sucesso, atualize a primeira página. Em falha, mantenha os resultados anteriores e ofereça nova tentativa. Não invente contagens.
+- `GET /api/jobs?saved=true` lista só as salvas, da mais recente para a mais antiga. `PUT` e `DELETE` em `/api/jobs/{id}/saved` salvam e removem, com 204, e podem ser repetidos sem erro.
+- `POST /api/providers/sync` executa a sincronização. Evite chamadas simultâneas e preserve a lista durante a operação. Após sucesso, atualize as consultas de vagas, mantenha a página atual e esconda o aviso depois de alguns segundos. Em falha, mantenha o aviso e os resultados anteriores e ofereça nova tentativa. Não invente contagens.
 - Diferencie carregamento, lista vazia, falha e descrição ausente. Exiba “Descrição não informada” quando necessário. Não deduza novidade, validade ou encerramento pelo id ou pela ordem. O contrato atual não confirma esses estados.
-- Cada vaga traz `title`, `company` e `location` já separados pelo backend. Os dois últimos podem ser null. Não interprete o formato do título no frontend, pois ele varia por provider.
+- `title`, `company` e `location` já vêm separados pelo backend. Não interprete o formato do título no frontend, pois ele varia por provider.
 - `GET /api/jobs?q=react&search_in=title` busca no título, que inclui empresa e local, ou na descrição (`search_in=description`). Ignora acentos e maiúsculas, exige todas as palavras e combina com `saved`. A busca é sempre do backend.
 - Preserve o Markdown sem executar HTML bruto. Como exceção, oculte “Source key” e as seções “Company”, “Job title”, “Eligible location” e “Original posting and application” quando todo o conteúdo delas já aparecer no título, na empresa, no local ou no link da vaga. Aceite apenas links externos HTTP(S) válidos. O campo url pode apontar para a Issue de origem. Nesse caso, prefira “Ver publicação” a “Candidatar-se”.
 - Use a API do IndexJob. Evite chamadas diretas ao GitHub, dados fictícios em produção e filtros locais que pareçam pesquisar o índice inteiro.
