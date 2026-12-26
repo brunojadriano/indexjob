@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   Alert,
@@ -20,6 +21,8 @@ type JobListPanelProps = {
   openJobId: number | undefined;
   /** Changing it empties the search field. */
   searchKey: number;
+  /** Ends the list on small screens, where there is no detail panel. */
+  footer?: ReactNode;
 };
 
 export function JobListPanel({
@@ -27,6 +30,7 @@ export function JobListPanel({
   filters,
   openJobId,
   searchKey,
+  footer,
 }: JobListPanelProps) {
   const navigate = useNavigate();
   const { data } = jobs;
@@ -85,13 +89,16 @@ export function JobListPanel({
           </div>
         )}
         {data && data.items.length > 0 && (
-          <JobList
-            jobs={data.items}
-            selectedId={openJobId}
-            getJobHref={(id) =>
-              buildJobsHref({ ...filters, page: data.page, jobId: id })
-            }
-          />
+          <>
+            <JobList
+              jobs={data.items}
+              selectedId={openJobId}
+              getJobHref={(id) =>
+                buildJobsHref({ ...filters, page: data.page, jobId: id })
+              }
+            />
+            <div className="flex justify-center py-3 lg:hidden">{footer}</div>
+          </>
         )}
         {hasQuery && data?.total === 0 && (
           <div className="flex flex-col gap-1 p-5 text-sm">

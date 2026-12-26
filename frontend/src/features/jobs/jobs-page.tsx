@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ApplicationsMenu } from "@/features/applications/components/applications-menu";
+import { AuthorCredit } from "@/features/author/components/author-credit";
 import { EmptyIndex } from "@/features/jobs/components/empty-index";
 import { JobDetail } from "@/features/jobs/components/job-detail";
 import { JobListPanel } from "@/features/jobs/components/job-list-panel";
@@ -72,13 +73,14 @@ export function JobsPage() {
       )}
 
       {isIndexEmpty ? (
-        <main className="flex flex-1">
+        <main className="relative flex flex-1">
           <EmptyIndex>
             <SyncButton
               isPending={sync.isPending}
               onClick={() => sync.mutate()}
             />
           </EmptyIndex>
+          <AuthorCredit className="absolute right-4 bottom-3" />
         </main>
       ) : (
         <main className="relative flex min-h-0 flex-1">
@@ -89,12 +91,13 @@ export function JobsPage() {
             filters={filters}
             openJobId={selectedJob?.id}
             searchKey={searchKey}
+            footer={<AuthorCredit />}
           />
 
           <section
             aria-label="Detalhes da vaga"
             className={cn(
-              "min-w-0 flex-1 bg-background max-lg:absolute max-lg:inset-0",
+              "min-w-0 flex-1 bg-background max-lg:absolute max-lg:inset-0 lg:relative",
               !selectedJob && "max-lg:hidden",
             )}
           >
@@ -108,6 +111,9 @@ export function JobsPage() {
               data &&
               data.items.length > 0 &&
               !job.isLoading && <NoJobSelected isError={job.isError} />
+            )}
+            {!selectedJob && !job.isLoading && (
+              <AuthorCredit className="absolute right-4 bottom-3" />
             )}
           </section>
         </main>
