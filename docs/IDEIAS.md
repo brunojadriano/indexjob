@@ -1,0 +1,27 @@
+# Ideias
+
+## Tela de status dos providers durante a sincronização
+
+- Quando a sincronização for feita, trocar o conteúdo principal (onde fica o conteúdo da vaga) por uma tela que mostra quais providers estão funcionando.
+- A tela deve ser bem intuitiva, pois haverá vários providers.
+- Alguns providers podem atingir o limite de requisições (rate limit), e isso precisa ficar claro na tela.
+
+## Outras sugestões
+
+As três primeiras preparam a tela de status acima. Fazer juntas, antes de adicionar outro provider. Elas mudam o banco e a resposta da API, então definir o formato antes de implementar.
+
+1. **Isolar a falha de cada provider.** Hoje `sync_providers` (`app/providers/service.py`) não trata erros, e a falha de um provider impediria os seguintes de rodar. Cada um deve devolver um resultado: sucesso, falha ou limite atingido, com o número de vagas novas.
+2. **Guardar de qual provider veio cada vaga.** A tabela `jobs` não registra isso. Permite filtrar por fonte e mostrar a origem na lista. Fazer antes do segundo provider, para preencher as vagas antigas com facilidade.
+3. **Registrar a última sincronização por provider.** Com data e resultado, a tela pode mostrar "atualizado há 2 horas" ou "limite atingido, tente às 15h", quando a fonte informar o horário.
+4. **Tratar vagas encerradas e alteradas.** A sincronização só insere vagas novas, então o índice mantém a versão antiga das que mudam ou fecham. Marcar como "encerrada" em vez de apagar, para não perder as salvas, e só após uma coleta completa.
+5. **Mostrar o que é novo.** Guardar a data de publicação e a de entrada no índice, para ordenar por data e destacar as vagas da última sincronização.
+6. **Marcar vagas como "candidatei-me".** Um status simples, com data, para evitar candidaturas repetidas.
+
+## Duas formas de rodar o projeto no README
+
+Ajustar o `README.md` para separar quem só quer usar de quem quer contribuir:
+
+- **Uso comum, com Docker:** a forma facilitada. A pessoa precisa apenas do Docker, sem instalar uv, Node.js ou pnpm.
+- **Modo de desenvolvimento:** como está hoje, com a API e a interface em terminais separados. Para quem quer contribuir com o projeto.
+
+A fazer antes: o projeto ainda não tem os arquivos do Docker. O banco (`indexjob.db`) precisa ficar em um volume, para as vagas salvas não se perderem ao recriar o contêiner.
