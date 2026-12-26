@@ -28,6 +28,14 @@ export function JobPagination({ data, getPageHref }: JobPaginationProps) {
       >
         <ChevronLeft />
       </PageButton>
+      <p className="text-[0.8125rem] whitespace-nowrap tabular-nums">
+        <span className="sr-only">
+          Página {formatNumber(page)} de {formatNumber(pages)}
+        </span>
+        <span aria-hidden>
+          {formatNumber(page)} / {formatNumber(pages)}
+        </span>
+      </p>
       <PageButton
         label="Próxima página"
         href={page < pages ? getPageHref(page + 1) : null}
