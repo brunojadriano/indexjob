@@ -63,7 +63,8 @@ export function JobListPanel({
         key={`${saved}-${query.trim()}-${searchIn}-${data?.page}`}
         aria-busy={jobs.isPlaceholderData}
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto transition-opacity",
+          // Positioned to keep screen reader texts inside the scroll area.
+          "relative min-h-0 flex-1 overflow-y-auto transition-opacity",
           jobs.isPlaceholderData && "opacity-50",
         )}
       >
