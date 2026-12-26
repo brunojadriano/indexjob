@@ -6,7 +6,7 @@ import type { Job } from "@/features/jobs/types";
 
 type JobListProps = {
   jobs: Job[];
-  selectedId: number | null;
+  selectedId: number | undefined;
   getJobHref: (id: number) => string;
 };
 

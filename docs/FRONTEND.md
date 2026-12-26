@@ -28,6 +28,7 @@ src/
       hooks/          hooks da feature, incluindo queries e mutations
       api.ts          chamadas HTTP da feature
       types.ts        tipos do contrato da API
+      job-url.ts      leitura e montagem da URL da página
       jobs-page.tsx   página ligada a uma rota
     providers/        sincronização
     applications/     atalhos para as candidaturas em sites de vagas
@@ -38,14 +39,14 @@ src/
 
 - As features espelham as do backend (`jobs`, `providers`). `applications` só existe no frontend, com links externos em `application-sites.ts` e logos locais. Nomeie arquivos em kebab-case, como os do shadcn.
 - Mantenha o código na feature que o usa. Mova para `src/components/` ou `src/lib/` apenas o que for usado por mais de uma feature e não tiver regra de negócio.
-- Só a página de uma rota pode combinar features, como `jobs-page.tsx` ao usar o botão de sincronização de `providers` e o menu de `applications`. Os demais arquivos de uma feature não importam de outra. Código compartilhado não importa de `features/`.
+- Só a página de uma rota pode combinar features, como `jobs-page.tsx` ao usar o botão de sincronização de `providers` e o menu de `applications`, passados prontos para os componentes de `jobs`. Os demais arquivos de uma feature não importam de outra. Código compartilhado não importa de `features/`.
 - Importe pelo caminho do arquivo com `@/`. Evite arquivos `index.ts` que só reexportam.
 
 ### Rotas
 
 - Use o pacote `react-router` como biblioteca, em uma SPA. Não adote o modo framework, que mudaria o setup do Vite.
 - Configure o roteador e as rotas apenas em `src/App.tsx`, com `BrowserRouter`, `Routes` e `Route`. O arquivo só associa caminhos a páginas. A lógica fica na feature.
-- Guarde na URL a página da lista, a vaga selecionada a visão de salvas (`saved=1`) e a busca (`q` e `in=description`), para que voltar e recarregar preservem a posição. Trate parâmetros inválidos. Mantenha a vaga aberta ao trocar de página, mesmo que ela não esteja na lista carregada. Se a vaga não existir, mostre a lista sem seleção.
+- Guarde na URL a página da lista, a vaga selecionada, a visão de salvas (`saved=1`) e a busca (`q` e `in=description`), para que voltar e recarregar preservem a posição. Trate parâmetros inválidos. Mantenha a vaga aberta ao trocar de página, mesmo que ela não esteja na lista carregada. Se a vaga não existir, mostre a lista sem seleção.
 - Navegue com `Link` ou `NavLink`. Reserve `useNavigate` para navegação após uma ação. Links externos usam `<a>`.
 - Crie apenas as rotas que a entrega pedir.
 
