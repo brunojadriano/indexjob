@@ -25,3 +25,12 @@ Ajustar o `README.md` para separar quem só quer usar de quem quer contribuir:
 - **Modo de desenvolvimento:** como está hoje, com a API e a interface em terminais separados. Para quem quer contribuir com o projeto.
 
 A fazer antes: o projeto ainda não tem os arquivos do Docker. O banco (`indexjob.db`) precisa ficar em um volume, para as vagas salvas não se perderem ao recriar o contêiner.
+
+## Versionar o arquivo do FigCraft?
+
+Todos os layouts são montados no FigCraft antes de codar. Faz sentido versionar esse arquivo no repositório?
+
+- **A favor:** o design fica junto do código, com histórico, e quem quiser contribuir consegue ver e editar os layouts.
+- **Contra:** dependendo do formato e do tamanho, o arquivo pode pesar no repositório e gerar diffs difíceis de revisar. Também pode ficar desatualizado em relação ao código.
+- **A verificar antes de decidir:** o formato e o tamanho do arquivo, e se ele contém algo que não deva ser público.
+- **Alternativa:** versionar só imagens exportadas das telas, em `docs/`.
