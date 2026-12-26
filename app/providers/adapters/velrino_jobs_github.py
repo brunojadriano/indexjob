@@ -3,6 +3,16 @@ import re
 import httpx
 
 from app.jobs.model import Job
+from app.providers.titles import ParsedTitle, parse_title
+
+# "[Company] Title — Location / Work arrangement". The location may have dashes.
+TITLE_PATTERN = re.compile(
+    r"^\[(?P<company>.+?)\]\s+(?P<title>.+?)\s+—\s+(?P<location>.+)$"
+)
+
+
+def parse_job_title(raw: str) -> ParsedTitle:
+    return parse_title(raw, TITLE_PATTERN)
 
 
 async def fetch_jobs() -> list[Job]:
@@ -28,9 +38,14 @@ async def fetch_jobs() -> list[Job]:
                     description or "",
                 )
 
+                parsed = parse_job_title(issue["title"])
+
                 job = Job(
                     external_id=str(issue["id"]),
-                    title=issue["title"],
+                    title=parsed.title,
+                    original_title=issue["title"],
+                    company=parsed.company,
+                    location=parsed.location,
                     description=description,
                     url=match[1] if match else issue["html_url"],
                 )

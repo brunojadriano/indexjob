@@ -3,16 +3,16 @@ import { Button } from "@/components/ui/button";
 import { JobDescription } from "@/features/jobs/components/job-description";
 import { useToggleSaved } from "@/features/jobs/hooks/use-toggle-saved";
 import {
+  formatMeta,
   getVisibleDescription,
   isGitHubIssue,
   parseExternalUrl,
-  parseTitle,
 } from "@/features/jobs/job-content";
 import type { Job } from "@/features/jobs/types";
 import { cn } from "@/lib/utils";
 
 export function JobDetail({ job }: { job: Job }) {
-  const { role, meta } = parseTitle(job.title);
+  const meta = formatMeta(job);
   const description = getVisibleDescription(job);
   const url = parseExternalUrl(job.url);
   const toggleSaved = useToggleSaved(job);
@@ -35,7 +35,7 @@ export function JobDetail({ job }: { job: Job }) {
       <div className="flex-1 overflow-y-auto px-5 py-6 lg:px-16 lg:py-10">
         <div className="max-w-170">
           <h2 className="text-[1.375rem] leading-7 font-semibold tracking-tight wrap-anywhere lg:text-2xl lg:leading-8">
-            {role}
+            {job.title}
           </h2>
           {meta && (
             <p className="mt-2 text-[0.9375rem] leading-6 wrap-anywhere text-muted-foreground">

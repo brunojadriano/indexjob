@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.core.database import engine
+from app.core.migrations import split_job_titles
 from app.jobs.controller import (
     add_saved_job,
     list_jobs,
@@ -11,11 +12,13 @@ from app.jobs.controller import (
     show_job,
 )
 from app.jobs.model import Job
+from app.providers.adapters.velrino_jobs_github import parse_job_title
 from app.providers.controller import sync_providers_data
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    split_job_titles(engine, parse_job_title)
     Job.metadata.create_all(engine)
     try:
         yield

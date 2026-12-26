@@ -1,8 +1,5 @@
 import type { Job } from "@/features/jobs/types";
 
-// The provider writes titles as "[Company] Role — Location / Work arrangement".
-const TITLE_PATTERN = /^\[(.+?)\]\s+(.+?)\s+—\s+(.+)$/;
-
 const REPEATED_SECTIONS = [
   "Company",
   "Job title",
@@ -10,13 +7,8 @@ const REPEATED_SECTIONS = [
   "Original posting and application",
 ];
 
-export function parseTitle(title: string) {
-  const match = TITLE_PATTERN.exec(title);
-
-  if (!match) return { role: title, meta: null };
-
-  const [, company, role, location] = match;
-  return { role, meta: `${company} · ${location}` };
+export function formatMeta({ company, location }: Job) {
+  return [company, location].filter(Boolean).join(" · ");
 }
 
 function normalize(text: string) {
@@ -25,10 +17,14 @@ function normalize(text: string) {
 
 /**
  * Drops the internal source key and the sections whose whole content is already
- * on screen, in the title or in the link. Returns null when nothing is left.
+ * on screen, in the header or in the link. Returns null when nothing is left.
  */
 export function getVisibleDescription(job: Job) {
-  const alreadyShown = [job.title, job.url].map(normalize);
+  const alreadyShown = [
+    `${job.title} — ${job.location ?? ""}`,
+    job.company ?? "",
+    job.url,
+  ].map(normalize);
 
   const visible = (job.description ?? "")
     .split(/^(?=#{2,3} )/m)

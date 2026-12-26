@@ -26,17 +26,31 @@ def isolated_database(monkeypatch: pytest.MonkeyPatch) -> Generator[None]:
     engine.dispose()
 
 
-def make_job(name: str) -> Job:
+def make_job(
+    name: str, original_title: str | None = None, description: str | None = None
+) -> Job:
     return Job(
-        external_id=name, title=name, description=None, url=f"https://{name}.com"
+        external_id=name,
+        title=name,
+        original_title=original_title or name,
+        description=description,
+        url=f"https://{name}.com",
     )
 
 
 def test_get_job_returns_the_requested_job() -> None:
     repository.save_many(
         [
-            Job(external_id="a", title="First", description=None, url="https://a.com"),
-            Job(external_id="b", title="Second", description="B", url="https://b.com"),
+            Job(
+                external_id="a",
+                title="Engineer",
+                original_title="[Acme] Engineer — Brazil",
+                company="Acme",
+                location="Brazil",
+                description=None,
+                url="https://a.com",
+            ),
+            make_job("b"),
         ]
     )
 
@@ -46,7 +60,9 @@ def test_get_job_returns_the_requested_job() -> None:
     assert response.json() == {
         "id": 1,
         "external_id": "a",
-        "title": "First",
+        "title": "Engineer",
+        "company": "Acme",
+        "location": "Brazil",
         "description": None,
         "url": "https://a.com",
         "saved": False,
@@ -125,3 +141,42 @@ def test_database_refuses_to_delete_a_saved_job() -> None:
 
     with pytest.raises(IntegrityError), repository.engine.begin() as connection:
         connection.execute(delete(Job).where(Job.id == 1))
+
+
+def search(**params: str | int) -> tuple[int, list[int]]:
+    data = client.get("/api/jobs", params=params).json()
+    return data["total"], [job["id"] for job in data["items"]]
+
+
+def test_search_looks_in_the_chosen_field() -> None:
+    repository.save_many(
+        [
+            make_job("a", "[Acme] Engenheiro Sênior — Brazil", "Uses Python"),
+            make_job("b", "[Python Labs] Designer — Mexico"),
+            make_job("c", "[Other] Senior Designer — Brazil", "Seniority: senior"),
+        ]
+    )
+
+    assert search(q="python") == (1, [2])
+    assert search(q="python", search_in="description") == (1, [1])
+    assert search(q="senior") == (2, [3, 1])
+    assert search(q="senior brazil acme") == (1, [1])
+    assert search(q="  ") == (3, [3, 2, 1])
+    assert search(q="%") == (0, [])
+
+
+def test_search_works_with_saved_jobs_and_pages() -> None:
+    repository.save_many(
+        [make_job(name, f"Dev {name}") for name in ("a", "b", "c")]
+        + [make_job("d", "Designer")]
+    )
+    for job_id in (2, 4, 1):
+        client.put(f"/api/jobs/{job_id}/saved")
+
+    assert search(q="dev", saved="true") == (2, [1, 2])
+    assert search(q="dev", limit=2, page=2) == (3, [1])
+
+
+def test_search_rejects_invalid_parameters() -> None:
+    assert client.get("/api/jobs", params={"q": "a" * 101}).status_code == 422
+    assert client.get("/api/jobs?search_in=url").status_code == 422

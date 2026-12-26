@@ -4,24 +4,33 @@ from sqlalchemy.orm import Session
 
 from app.core.database import engine
 from app.jobs.model import Job, SavedJob
+from app.jobs.schemas import SearchField
 
 
-def find_all(page: int, limit: int, saved: bool) -> tuple[list[Job], int]:
+def find_all(
+    page: int, limit: int, saved: bool, query: str, search_in: SearchField
+) -> tuple[list[Job], int]:
     offset = (page - 1) * limit
+    stmt = select(Job)
+
+    if saved:
+        stmt = stmt.join(SavedJob, SavedJob.job_id == Job.id).order_by(
+            SavedJob.saved_at.desc()
+        )
+
+    if query:
+        # The original title also has the company and the location.
+        column = Job.original_title if search_in == "title" else Job.description
+        stmt = stmt.where(func.matches_search(column, query))
+
+    count = stmt.with_only_columns(func.count(), maintain_column_froms=True).order_by(
+        None
+    )
 
     with Session(engine) as session:
-        if saved:
-            stmt = (
-                select(Job)
-                .join(SavedJob, SavedJob.job_id == Job.id)
-                .order_by(SavedJob.saved_at.desc(), Job.id.desc())
-            )
-            count = select(func.count()).select_from(SavedJob)
-        else:
-            stmt = select(Job).order_by(Job.id.desc())
-            count = select(func.count()).select_from(Job)
-
-        jobs = list(session.scalars(stmt.offset(offset).limit(limit)))
+        jobs = list(
+            session.scalars(stmt.order_by(Job.id.desc()).offset(offset).limit(limit))
+        )
         total = session.scalar(count) or 0
 
         return jobs, total
@@ -40,6 +49,9 @@ def save_many(jobs: list[Job]) -> None:
         {
             "external_id": job.external_id,
             "title": job.title,
+            "original_title": job.original_title,
+            "company": job.company,
+            "location": job.location,
             "description": job.description,
             "url": job.url,
         }

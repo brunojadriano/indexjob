@@ -1,15 +1,17 @@
-import type { Job, PaginatedJobs } from "@/features/jobs/types";
+import type { Job, JobFilters, PaginatedJobs } from "@/features/jobs/types";
+
+type FetchJobsParams = JobFilters & { page: number; limit: number };
 
 export async function fetchJobs(
-  page: number,
-  limit: number,
-  saved: boolean,
+  { page, limit, saved, query, searchIn }: FetchJobsParams,
   signal: AbortSignal,
 ): Promise<PaginatedJobs> {
   const params = new URLSearchParams({
     page: String(page),
     limit: String(limit),
     saved: String(saved),
+    q: query,
+    search_in: searchIn,
   });
   const response = await fetch(`/api/jobs?${params}`, { signal });
 

@@ -1,4 +1,8 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
+
+SearchField = Literal["title", "description"]
 
 
 class JobResponse(BaseModel):
@@ -7,6 +11,8 @@ class JobResponse(BaseModel):
     id: int
     external_id: str
     title: str
+    company: str | None
+    location: str | None
     description: str | None
     url: str
     saved: bool

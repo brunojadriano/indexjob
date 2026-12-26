@@ -1,7 +1,7 @@
 import { Bookmark } from "lucide-react";
 import { Link } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
-import { parseTitle } from "@/features/jobs/job-content";
+import { formatMeta } from "@/features/jobs/job-content";
 import type { Job } from "@/features/jobs/types";
 
 type JobListProps = {
@@ -14,7 +14,7 @@ export function JobList({ jobs, selectedId, getJobHref }: JobListProps) {
   return (
     <ul>
       {jobs.map((job) => {
-        const { role, meta } = parseTitle(job.title);
+        const meta = formatMeta(job);
 
         return (
           <li key={job.id} className="border-b">
@@ -25,7 +25,7 @@ export function JobList({ jobs, selectedId, getJobHref }: JobListProps) {
             >
               <span className="flex items-start justify-between gap-2">
                 <span className="font-medium wrap-anywhere group-aria-[current=true]:font-semibold">
-                  {role}
+                  {job.title}
                 </span>
                 {job.saved && (
                   <>

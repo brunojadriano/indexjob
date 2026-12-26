@@ -44,7 +44,7 @@ src/
 
 - Use o pacote `react-router` como biblioteca, em uma SPA. Não adote o modo framework, que mudaria o setup do Vite.
 - Configure o roteador e as rotas apenas em `src/App.tsx`, com `BrowserRouter`, `Routes` e `Route`. O arquivo só associa caminhos a páginas. A lógica fica na feature.
-- Guarde na URL a página da lista, a vaga selecionada e a visão de salvas (`saved=1`), para que voltar e recarregar preservem a posição. Trate parâmetros inválidos. Mantenha a vaga aberta ao trocar de página, mesmo que ela não esteja na lista carregada. Se a vaga não existir, mostre a lista sem seleção.
+- Guarde na URL a página da lista, a vaga selecionada a visão de salvas (`saved=1`) e a busca (`q` e `in=description`), para que voltar e recarregar preservem a posição. Trate parâmetros inválidos. Mantenha a vaga aberta ao trocar de página, mesmo que ela não esteja na lista carregada. Se a vaga não existir, mostre a lista sem seleção.
 - Navegue com `Link` ou `NavLink`. Reserve `useNavigate` para navegação após uma ação. Links externos usam `<a>`.
 - Crie apenas as rotas que a entrega pedir.
 
@@ -65,8 +65,9 @@ Confira as rotas e schemas locais antes de programar. Se o contrato divergir des
 - Cada vaga traz `saved`. `GET /api/jobs?saved=true` lista só as salvas, da mais recente para a mais antiga. `PUT` e `DELETE` em `/api/jobs/{id}/saved` salvam e removem, com 204, e podem ser repetidos sem erro.
 - `POST /api/providers/sync` executa a sincronização. Evite chamadas simultâneas e preserve a lista durante a operação. Após sucesso, atualize a primeira página. Em falha, mantenha os resultados anteriores e ofereça nova tentativa. Não invente contagens.
 - Diferencie carregamento, lista vazia, falha e descrição ausente. Exiba “Descrição não informada” quando necessário. Não deduza novidade, validade ou encerramento pelo id ou pela ordem. O contrato atual não confirma esses estados.
-- O título das vagas segue `[Empresa] Cargo — Local / Modalidade`. Separe as partes apenas na apresentação e mostre o título original quando o padrão falhar.
-- Preserve o Markdown sem executar HTML bruto. Como exceção, oculte “Source key” e as seções “Company”, “Job title”, “Eligible location” e “Original posting and application” quando todo o conteúdo delas já aparecer no título ou no link da vaga. Aceite apenas links externos HTTP(S) válidos. O campo url pode apontar para a Issue de origem. Nesse caso, prefira “Ver publicação” a “Candidatar-se”.
+- Cada vaga traz `title`, `company` e `location` já separados pelo backend. Os dois últimos podem ser null. Não interprete o formato do título no frontend, pois ele varia por provider.
+- `GET /api/jobs?q=react&search_in=title` busca no título, que inclui empresa e local, ou na descrição (`search_in=description`). Ignora acentos e maiúsculas, exige todas as palavras e combina com `saved`. A busca é sempre do backend.
+- Preserve o Markdown sem executar HTML bruto. Como exceção, oculte “Source key” e as seções “Company”, “Job title”, “Eligible location” e “Original posting and application” quando todo o conteúdo delas já aparecer no título, na empresa, no local ou no link da vaga. Aceite apenas links externos HTTP(S) válidos. O campo url pode apontar para a Issue de origem. Nesse caso, prefira “Ver publicação” a “Candidatar-se”.
 - Use a API do IndexJob. Evite chamadas diretas ao GitHub, dados fictícios em produção e filtros locais que pareçam pesquisar o índice inteiro.
 
 ## shadcn/ui

@@ -1,5 +1,5 @@
 import { Bookmark, ChevronLeft } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Alert,
@@ -18,8 +18,10 @@ import {
 import { JobDetail } from "@/features/jobs/components/job-detail";
 import { JobList, JobListSkeleton } from "@/features/jobs/components/job-list";
 import { JobPagination } from "@/features/jobs/components/job-pagination";
+import { JobSearch } from "@/features/jobs/components/job-search";
 import { useJob } from "@/features/jobs/hooks/use-job";
 import { useJobs } from "@/features/jobs/hooks/use-jobs";
+import type { JobFilters } from "@/features/jobs/types";
 import { SyncButton } from "@/features/providers/components/sync-button";
 import { useSyncProviders } from "@/features/providers/hooks/use-sync-providers";
 import { cn } from "@/lib/utils";
@@ -28,31 +30,49 @@ function parsePositiveInt(value: string | null) {
   return value && /^[1-9]\d{0,8}$/.test(value) ? Number(value) : null;
 }
 
-type View = { page?: number; jobId?: number; saved: boolean };
+type View = JobFilters & { page?: number; jobId?: number };
 
-function buildHref({ page = 1, jobId, saved }: View) {
+function buildHref({ page = 1, jobId, saved, query, searchIn }: View) {
   const params = new URLSearchParams();
   if (saved) params.set("saved", "1");
+  if (query) params.set("q", query);
+  if (searchIn === "description") params.set("in", searchIn);
   if (page > 1) params.set("page", String(page));
   if (jobId) params.set("job", String(jobId));
   return `/?${params}`;
 }
 
 export function JobsPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const page = parsePositiveInt(searchParams.get("page")) ?? 1;
   const selectedId = parsePositiveInt(searchParams.get("job"));
 
-  const saved = searchParams.get("saved") === "1";
+  const filters: JobFilters = {
+    saved: searchParams.get("saved") === "1",
+    query: (searchParams.get("q") ?? "").slice(0, 100),
+    searchIn:
+      searchParams.get("in") === "description" ? "description" : "title",
+  };
+  const { saved, query, searchIn } = filters;
+  const hasQuery = query.trim() !== "";
 
-  const jobs = useJobs(page, saved);
+  const jobs = useJobs(page, filters);
   const sync = useSyncProviders();
 
   const { data } = jobs;
   const listedJob = data?.items.find((job) => job.id === selectedId);
   const job = useJob(selectedId, listedJob);
   const selectedJob = job.data ?? listedJob;
-  const isIndexEmpty = !saved && data?.total === 0;
+  const isIndexEmpty =
+    !saved && !hasQuery && !jobs.isPlaceholderData && data?.total === 0;
+
+  function changeFilters(changes: Partial<JobFilters>) {
+    // Typing would otherwise leave one history entry for each search.
+    navigate(buildHref({ ...filters, ...changes, jobId: selectedJob?.id }), {
+      replace: true,
+    });
+  }
 
   return (
     <div className="flex h-dvh flex-col">
@@ -68,7 +88,7 @@ export function JobsPage() {
         {selectedJob && (
           <div className="flex-1 lg:hidden">
             <Button variant="ghost" size="lg" className="-ml-2.5" asChild>
-              <Link to={buildHref({ page, saved })}>
+              <Link to={buildHref({ ...filters, page })}>
                 <ChevronLeft data-icon="inline-start" />
                 Vagas
               </Link>
@@ -90,7 +110,11 @@ export function JobsPage() {
             asChild
           >
             <Link
-              to={buildHref({ saved: !saved, jobId: selectedJob?.id })}
+              to={buildHref({
+                ...filters,
+                saved: !saved,
+                jobId: selectedJob?.id,
+              })}
               aria-current={saved ? "true" : undefined}
             >
               <Bookmark
@@ -158,8 +182,14 @@ export function JobsPage() {
               selectedJob && "max-lg:invisible",
             )}
           >
+            <JobSearch
+              query={query}
+              searchIn={searchIn}
+              onQueryChange={(value) => changeFilters({ query: value })}
+              onSearchInChange={(value) => changeFilters({ searchIn: value })}
+            />
             <div
-              key={`${saved}-${data?.page}`}
+              key={`${saved}-${query.trim()}-${searchIn}-${data?.page}`}
               aria-busy={jobs.isPlaceholderData}
               className={cn(
                 "min-h-0 flex-1 overflow-y-auto transition-opacity",
@@ -192,11 +222,20 @@ export function JobsPage() {
                   jobs={data.items}
                   selectedId={selectedId}
                   getJobHref={(id) =>
-                    buildHref({ page: data.page, jobId: id, saved })
+                    buildHref({ ...filters, page: data.page, jobId: id })
                   }
                 />
               )}
-              {saved && data?.total === 0 && (
+              {hasQuery && data?.total === 0 && (
+                <div className="flex flex-col gap-1 p-5 text-sm">
+                  <p className="font-medium">Nenhuma vaga encontrada</p>
+                  <p className="text-muted-foreground">
+                    Tente outras palavras ou busque{" "}
+                    {searchIn === "title" ? "na descrição" : "no título"}.
+                  </p>
+                </div>
+              )}
+              {saved && !hasQuery && data?.total === 0 && (
                 <div className="flex flex-col gap-1 p-5 text-sm">
                   <p className="font-medium">Nenhuma vaga salva</p>
                   <p className="text-muted-foreground">
@@ -208,7 +247,9 @@ export function JobsPage() {
                 <div className="flex flex-col items-start gap-3 p-5 text-sm">
                   <p>Esta página não existe.</p>
                   <Button variant="outline" asChild>
-                    <Link to={buildHref({ jobId: selectedJob?.id, saved })}>
+                    <Link
+                      to={buildHref({ ...filters, jobId: selectedJob?.id })}
+                    >
                       Ir para a primeira página
                     </Link>
                   </Button>
@@ -219,7 +260,11 @@ export function JobsPage() {
               <JobPagination
                 data={data}
                 getPageHref={(target) =>
-                  buildHref({ page: target, jobId: selectedJob?.id, saved })
+                  buildHref({
+                    ...filters,
+                    page: target,
+                    jobId: selectedJob?.id,
+                  })
                 }
               />
             )}

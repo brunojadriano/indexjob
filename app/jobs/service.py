@@ -1,11 +1,13 @@
 from math import ceil
 
 from app.jobs.repository import add_saved, find_all, find_by_id, remove_saved
-from app.jobs.schemas import JobResponse, PaginatedJobsResponse
+from app.jobs.schemas import JobResponse, PaginatedJobsResponse, SearchField
 
 
-def get_jobs(page: int, limit: int, saved: bool) -> PaginatedJobsResponse:
-    jobs, total = find_all(page, limit, saved)
+def get_jobs(
+    page: int, limit: int, saved: bool, query: str, search_in: SearchField
+) -> PaginatedJobsResponse:
+    jobs, total = find_all(page, limit, saved, query.strip(), search_in)
 
     return PaginatedJobsResponse(
         page=page,
