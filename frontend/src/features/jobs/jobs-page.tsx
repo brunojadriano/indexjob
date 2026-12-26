@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Bookmark, ChevronLeft } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { LogoMark } from "@/components/logo-mark";
@@ -60,6 +61,9 @@ export function JobsPage() {
   const { saved, query, searchIn } = filters;
   const hasQuery = query.trim() !== "";
 
+  // A new key drops text typed in the search but not applied yet.
+  const [searchKey, setSearchKey] = useState(0);
+
   const jobs = useJobs(page, filters);
   const sync = useSyncProviders();
 
@@ -82,12 +86,20 @@ export function JobsPage() {
       <header className="flex h-14 shrink-0 items-center gap-1 border-b px-5 sm:gap-2">
         <h1
           className={cn(
-            "flex flex-1 items-center gap-1.5 font-semibold",
-            selectedJob && "max-lg:sr-only",
+            "flex flex-1 font-semibold",
+            // Shows up when reached by keyboard, so focus is never invisible.
+            selectedJob && "max-lg:not-focus-within:sr-only",
           )}
         >
-          <LogoMark className="size-4 shrink-0" />
-          IndexJob
+          <Link
+            to="/"
+            title="Voltar ao início"
+            className="flex items-center gap-1.5 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            onClick={() => setSearchKey((key) => key + 1)}
+          >
+            <LogoMark className="size-4 shrink-0" />
+            IndexJob
+          </Link>
         </h1>
         {selectedJob && (
           <div className="flex-1 lg:hidden">
@@ -193,6 +205,7 @@ export function JobsPage() {
             )}
           >
             <JobSearch
+              key={searchKey}
               query={query}
               searchIn={searchIn}
               onQueryChange={(value) => changeFilters({ query: value })}
