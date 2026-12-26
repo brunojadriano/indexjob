@@ -15,6 +15,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { ApplicationsMenu } from "@/features/applications/components/applications-menu";
 import { JobDetail } from "@/features/jobs/components/job-detail";
 import { JobList, JobListSkeleton } from "@/features/jobs/components/job-list";
 import { JobPagination } from "@/features/jobs/components/job-pagination";
@@ -124,6 +125,9 @@ export function JobsPage() {
               <span className="max-sm:sr-only">Salvas</span>
             </Link>
           </Button>
+        )}
+        {!isIndexEmpty && (
+          <ApplicationsMenu className={cn(selectedJob && "max-lg:hidden")} />
         )}
         {!isIndexEmpty && (
           <SyncButton

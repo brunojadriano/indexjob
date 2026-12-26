@@ -30,14 +30,15 @@ src/
       types.ts        tipos do contrato da API
       jobs-page.tsx   página ligada a uma rota
     providers/        sincronização
+    applications/     atalhos para as candidaturas em sites de vagas
   components/
     ui/               primitivos shadcn
   lib/                utilitários sem regra de negócio
 ```
 
-- As features espelham as do backend (`jobs`, `providers`). Nomeie arquivos em kebab-case, como os do shadcn.
+- As features espelham as do backend (`jobs`, `providers`). `applications` só existe no frontend, com links externos em `application-sites.ts` e logos locais. Nomeie arquivos em kebab-case, como os do shadcn.
 - Mantenha o código na feature que o usa. Mova para `src/components/` ou `src/lib/` apenas o que for usado por mais de uma feature e não tiver regra de negócio.
-- Só a página de uma rota pode combinar features, como `jobs-page.tsx` ao usar o botão de sincronização de `providers`. Os demais arquivos de uma feature não importam de outra. Código compartilhado não importa de `features/`.
+- Só a página de uma rota pode combinar features, como `jobs-page.tsx` ao usar o botão de sincronização de `providers` e o menu de `applications`. Os demais arquivos de uma feature não importam de outra. Código compartilhado não importa de `features/`.
 - Importe pelo caminho do arquivo com `@/`. Evite arquivos `index.ts` que só reexportam.
 
 ### Rotas
