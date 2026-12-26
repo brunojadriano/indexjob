@@ -1,10 +1,11 @@
 import { BrowserRouter, Route, Routes } from "react-router";
+import { JobsPage } from "@/features/jobs/jobs-page";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<h1>Hello, World!</h1>} />
+        <Route path="/" element={<JobsPage />} />
       </Routes>
     </BrowserRouter>
   );
