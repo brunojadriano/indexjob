@@ -38,14 +38,12 @@ export function JobDetail({ job, backHref }: JobDetailProps) {
 
   return (
     <article className="flex h-full flex-col">
-      <div className="flex-1 overflow-y-auto px-5 py-6 lg:px-16 lg:py-10">
-        <div className="relative max-w-170">
-          {/* Sits in the side margin, so the title stays aligned with the text.
-              Small screens go back from the header. */}
+      <div className="flex-1 overflow-y-auto px-5 py-6 lg:px-16 lg:pt-6 lg:pb-10">
+        <div className="max-w-170">
+          {/* Small screens go back from the header. */}
           <Button
-            variant="ghost"
             size="icon"
-            className="absolute top-0 -left-11 max-lg:hidden"
+            className="mb-4 bg-foreground/80 text-background hover:bg-foreground/70 max-lg:hidden dark:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary/80"
             asChild
           >
             <Link to={backHref} aria-label="Fechar vaga" title="Fechar vaga">
