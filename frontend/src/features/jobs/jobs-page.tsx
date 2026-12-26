@@ -293,11 +293,16 @@ export function JobsPage() {
               data &&
               data.items.length > 0 &&
               !job.isLoading && (
-                <p className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                  {job.isError
-                    ? "Não foi possível carregar a vaga"
-                    : "Selecione uma vaga para ler a descrição"}
-                </p>
+                <div className="flex h-full flex-col items-center justify-center gap-6 text-sm">
+                  {/* Opacity instead of a translucent color, which would show
+                      where the strokes overlap. */}
+                  <LogoMark className="size-32 opacity-10" />
+                  <p className="text-muted-foreground">
+                    {job.isError
+                      ? "Não foi possível carregar a vaga"
+                      : "Selecione uma vaga para ler a descrição"}
+                  </p>
+                </div>
               )
             )}
           </section>
