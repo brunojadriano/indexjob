@@ -14,6 +14,7 @@ import {
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
+  EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
 import { ApplicationsMenu } from "@/features/applications/components/applications-menu";
@@ -161,6 +162,9 @@ export function JobsPage() {
         <main className="flex flex-1">
           <Empty>
             <EmptyHeader>
+              <EmptyMedia>
+                <LogoMark className="size-32 opacity-10" />
+              </EmptyMedia>
               <EmptyTitle className="text-xl font-semibold">
                 Nenhuma vaga no índice
               </EmptyTitle>
