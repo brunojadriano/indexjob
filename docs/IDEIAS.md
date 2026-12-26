@@ -34,3 +34,11 @@ Todos os layouts são montados no FigCraft antes de codar. Faz sentido versionar
 - **Contra:** dependendo do formato e do tamanho, o arquivo pode pesar no repositório e gerar diffs difíceis de revisar. Também pode ficar desatualizado em relação ao código.
 - **A verificar antes de decidir:** o formato e o tamanho do arquivo, e se ele contém algo que não deva ser público.
 - **Alternativa:** versionar só imagens exportadas das telas, em `docs/`.
+
+## Divulgação
+
+- [ ] Fazer um post sobre o projeto no LinkedIn.
+- [ ] Adicionar o projeto na seção de projetos do perfil no LinkedIn.
+- [ ] Atualizar o projeto no portfólio.
+
+**Obs.:** divulgar de preferência depois que a forma de rodar com Docker estiver pronta. Assim, quem chegar pelo post consegue testar o projeto só com o Docker, sem montar o ambiente de desenvolvimento.
