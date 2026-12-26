@@ -1,4 +1,5 @@
-import { ArrowUpRight, Bookmark } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bookmark } from "lucide-react";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { JobDescription } from "@/features/jobs/components/job-description";
 import { useToggleSaved } from "@/features/jobs/hooks/use-toggle-saved";
@@ -11,7 +12,12 @@ import {
 import type { Job } from "@/features/jobs/types";
 import { cn } from "@/lib/utils";
 
-export function JobDetail({ job }: { job: Job }) {
+type JobDetailProps = {
+  job: Job;
+  backHref: string;
+};
+
+export function JobDetail({ job, backHref }: JobDetailProps) {
   const meta = formatMeta(job);
   const description = getVisibleDescription(job);
   const url = parseExternalUrl(job.url);
@@ -33,7 +39,19 @@ export function JobDetail({ job }: { job: Job }) {
   return (
     <article className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto px-5 py-6 lg:px-16 lg:py-10">
-        <div className="max-w-170">
+        <div className="relative max-w-170">
+          {/* Sits in the side margin, so the title stays aligned with the text.
+              Small screens go back from the header. */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-0 -left-11 max-lg:hidden"
+            asChild
+          >
+            <Link to={backHref} aria-label="Fechar vaga" title="Fechar vaga">
+              <ArrowLeft />
+            </Link>
+          </Button>
           <h2 className="text-[1.375rem] leading-7 font-semibold tracking-tight wrap-anywhere lg:text-2xl lg:leading-8">
             {job.title}
           </h2>

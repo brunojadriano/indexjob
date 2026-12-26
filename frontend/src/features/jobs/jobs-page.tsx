@@ -284,7 +284,11 @@ export function JobsPage() {
             )}
           >
             {selectedJob ? (
-              <JobDetail key={selectedJob.id} job={selectedJob} />
+              <JobDetail
+                key={selectedJob.id}
+                job={selectedJob}
+                backHref={buildHref({ ...filters, page })}
+              />
             ) : (
               data &&
               data.items.length > 0 &&
