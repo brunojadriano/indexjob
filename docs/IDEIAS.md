@@ -17,6 +17,12 @@ As três primeiras preparam a tela de status acima. Fazer juntas, antes de adici
 5. **Mostrar o que é novo.** Guardar a data de publicação e a de entrada no índice, para ordenar por data e destacar as vagas da última sincronização.
 6. **Marcar vagas como "candidatei-me".** Um status simples, com data, para evitar candidaturas repetidas.
 
+## Comparar o currículo com as vagas
+
+Aproveitar o IndexJob, que já tem React, FastAPI, SQLite e coleta de dados externos. Uma função que compare o currículo com as vagas acrescentaria IA a um problema real.
+
+**Obs.:** só colocar no portfólio o que eu souber explicar.
+
 ## Duas formas de rodar o projeto no README
 
 Ajustar o `README.md` para separar quem só quer usar de quem quer contribuir:
