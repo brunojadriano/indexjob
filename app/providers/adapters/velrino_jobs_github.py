@@ -2,6 +2,7 @@ import re
 
 import httpx
 
+from app.core.config import env
 from app.jobs.model import Job
 from app.providers.titles import ParsedTitle, parse_title
 
@@ -22,7 +23,11 @@ async def fetch_jobs() -> list[Job]:
         "https://api.github.com/repos/velrino/jobs/issues?state=open&per_page=100"
     )
 
-    async with httpx.AsyncClient(timeout=30) as client:
+    headers = (
+        {"Authorization": "Bearer " + env.GITHUB_TOKEN} if env.GITHUB_TOKEN else {}
+    )
+
+    async with httpx.AsyncClient(timeout=30, headers=headers) as client:
         while url:
             response = await client.get(url)
             response.raise_for_status()

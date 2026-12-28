@@ -29,6 +29,21 @@ pnpm dev
 
 Abra `http://localhost:5173` e clique em **Sincronizar** para baixar as vagas.
 
+### Token do GitHub (opcional)
+
+As vagas vêm da API do GitHub, que limita as requisições por hora: são 60 sem token e 5.000 com um token pessoal. O IndexJob funciona sem ele, mas o token ajuda se você sincroniza com frequência. Veja os detalhes em [limites de requisições](https://docs.github.com/pt/rest/using-the-rest-api/rate-limits-for-the-rest-api?apiVersion=2026-03-10).
+
+1. [Crie um token pessoal](https://docs.github.com/pt/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens). Ele só precisa ler repositórios públicos, então não dê outras permissões.
+2. Na raiz do projeto, copie o arquivo de exemplo:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Preencha `GITHUB_TOKEN` no `.env` e reinicie a API.
+
+O `.env` fica só na sua máquina e é ignorado pelo Git. Não compartilhe o token.
+
 ## De onde vêm as vagas
 
 Cada fonte de vagas é um **provider**. Hoje há um: as issues abertas do repositório [velrino/jobs](https://github.com/velrino/jobs), no GitHub. A ideia é ter cada vez mais.
