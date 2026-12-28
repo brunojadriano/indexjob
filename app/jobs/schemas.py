@@ -15,6 +15,7 @@ class JobResponse(BaseModel):
     location: str | None
     description: str | None
     url: str
+    origin: str
     saved: bool
 
 

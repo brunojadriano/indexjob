@@ -54,6 +54,7 @@ def save_many(jobs: list[Job]) -> None:
             "location": job.location,
             "description": job.description,
             "url": job.url,
+            "origin": job.origin,
         }
         for job in jobs
     ]

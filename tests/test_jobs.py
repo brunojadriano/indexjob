@@ -34,6 +34,7 @@ def make_job(
         title=name,
         original_title=original_title or name,
         description=description,
+        origin="Test Origin",
         url=f"https://{name}.com",
     )
 
@@ -48,6 +49,7 @@ def test_get_job_returns_the_requested_job() -> None:
                 company="Acme",
                 location="Brazil",
                 description=None,
+                origin="Test Origin",
                 url="https://a.com",
             ),
             make_job("b"),
@@ -64,6 +66,7 @@ def test_get_job_returns_the_requested_job() -> None:
         "company": "Acme",
         "location": "Brazil",
         "description": None,
+        "origin": "Test Origin",
         "url": "https://a.com",
         "saved": False,
     }

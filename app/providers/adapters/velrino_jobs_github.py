@@ -48,6 +48,7 @@ async def fetch_jobs() -> list[Job]:
                     location=parsed.location,
                     description=description,
                     url=match[1] if match else issue["html_url"],
+                    origin="velrino_jobs_github",
                 )
 
                 jobs.append(job)
