@@ -6,6 +6,13 @@
 - A tela deve ser bem intuitiva, pois haverá vários providers.
 - Alguns providers podem atingir o limite de requisições (rate limit), e isso precisa ficar claro na tela.
 
+## Sincronização assíncrona com feedback por provider
+
+Pesquisar a viabilidade de usar webhooks para sincronizar de forma assíncrona e receber o resultado de cada provider. Conforme cada um terminar, o frontend já consulta as vagas novas e mostra quais providers ainda faltam sincronizar. Complementa a tela de status acima.
+
+- **A verificar:** webhooks funcionam entre servidores, e o navegador não consegue recebê-los diretamente. Comparar com Server-Sent Events (SSE), WebSocket e consultas periódicas (polling) a um endpoint de status.
+- **Impacto:** hoje `POST /api/providers/sync` só responde quando tudo termina. O contrato da API mudaria.
+
 ## Outras sugestões
 
 As três primeiras preparam a tela de status acima. Fazer juntas, antes de adicionar outro provider. Elas mudam o banco e a resposta da API, então definir o formato antes de implementar.
