@@ -35,3 +35,24 @@ def split_job_titles(engine: Engine, parse: Callable[[str], ParsedTitle]) -> Non
             )
 
         connection.commit()
+
+
+def add_job_origin(engine: Engine) -> None:
+    """Upgrades databases created when there was only one provider."""
+    DEFAULT_ORIGIN = "velrino_jobs_github"
+
+    with engine.connect() as connection:
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
+
+        columns = {
+            row.name for row in connection.exec_driver_sql("PRAGMA table_info(jobs)")
+        }
+        if not columns or "origin" in columns:
+            return
+
+        connection.exec_driver_sql(
+            "ALTER TABLE jobs ADD COLUMN origin VARCHAR "
+            f"NOT NULL DEFAULT '{DEFAULT_ORIGIN}'"
+        )
+
+        connection.commit()

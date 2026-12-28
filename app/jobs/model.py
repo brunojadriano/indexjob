@@ -24,6 +24,7 @@ class Job(Base):
     location: Mapped[str | None]
     description: Mapped[str | None] = mapped_column(Text)
     url: Mapped[str] = mapped_column(unique=True)
+    origin: Mapped[str]
     saved: Mapped[bool] = column_property(
         exists().where(SavedJob.job_id == id).correlate_except(SavedJob)
     )

@@ -59,6 +59,7 @@ async def fetch_jobs() -> list[Job]:
             location=item["city"],
             description=item["description"],
             url=item["url"],
+            origin="example_provider",
         )
         for item in response.json()
     ]
@@ -69,12 +70,13 @@ async def fetch_jobs() -> list[Job]:
 ```python
 async def sync_providers() -> None:
     save_many(await velrino_jobs_github.fetch_jobs())
-    save_many(await example.fetch_jobs())
+    save_many(await example_provider.fetch_jobs())
 ```
 
 Alguns detalhes ajudam:
 
 - **`url`** identifica a vaga. Se ela já estiver no índice, é ignorada, então sincronizar de novo não cria repetidas.
+- **`origin`** diz de qual provider a vaga veio e é obrigatório. Use o nome do arquivo do adapter.
 - **`original_title`** é o texto usado na busca por título. Inclua nele a empresa e o local.
 - **`company`, `location` e `description`** podem ser `None`. A descrição aceita Markdown.
 - **Tudo em um só título?** Se a fonte junta cargo, empresa e local, como em `[Empresa] Cargo — Local`, use `parse_title`, de `app/providers/titles.py`, com o padrão dela. O adapter `velrino_jobs_github.py` é um exemplo.

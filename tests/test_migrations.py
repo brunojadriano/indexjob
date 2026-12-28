@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import Engine, create_engine
 
 from app.core.database import Base
-from app.core.migrations import split_job_titles
+from app.core.migrations import add_job_origin, split_job_titles
 from app.providers.adapters.velrino_jobs_github import parse_job_title
 from app.providers.titles import ParsedTitle
 
@@ -92,6 +92,17 @@ def test_a_failure_leaves_the_database_untouched(old_database: Engine) -> None:
         split_job_titles(old_database, fail)
 
     assert dump(old_database, "jobs") == before
+
+
+def test_adds_the_origin_to_old_jobs_only_once(old_database: Engine) -> None:
+    before = dump(old_database, "jobs")
+
+    add_job_origin(old_database)
+    upgraded = dump(old_database, "jobs")
+    add_job_origin(old_database)
+
+    assert upgraded == [{**job, "origin": "velrino_jobs_github"} for job in before]
+    assert dump(old_database, "jobs") == upgraded
 
 
 def test_ignores_a_database_without_jobs(tmp_path: Path) -> None:
