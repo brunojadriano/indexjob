@@ -17,6 +17,13 @@ As três primeiras preparam a tela de status acima. Fazer juntas, antes de adici
 5. **Mostrar o que é novo.** Guardar a data de publicação e a de entrada no índice, para ordenar por data e destacar as vagas da última sincronização.
 6. **Marcar vagas como "candidatei-me".** Um status simples, com data, para evitar candidaturas repetidas.
 
+## Adicionar tokens de acesso sem mexer no código
+
+Permitir que o usuário informe os próprios tokens de acesso pela interface, sem editar código ou arquivos do projeto. Exemplo: com um token do GitHub, a API pública libera mais requisições, e a sincronização demora mais para atingir o limite.
+
+- O token deve ser opcional: sem ele, a sincronização continua funcionando com o limite público.
+- **A definir antes:** onde guardar o token. Ele deve ficar só no backend, fora do Git e dos logs, e a interface deve mostrar apenas se está configurado, nunca o valor salvo.
+
 ## Comparar o currículo com as vagas
 
 Aproveitar o IndexJob, que já tem React, FastAPI, SQLite e coleta de dados externos. Uma função que compare o currículo com as vagas acrescentaria IA a um problema real.
